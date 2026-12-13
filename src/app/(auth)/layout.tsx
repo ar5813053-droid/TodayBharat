@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function AuthLayout({
   children,
 }: {
@@ -6,10 +8,10 @@ export default function AuthLayout({
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center px-4 py-12">
       <div className="mb-8 text-center">
-        <a href="/" className="text-2xl font-bold tracking-tight">
+        <Link href="/" className="text-2xl font-bold tracking-tight">
           <span className="text-[var(--color-primary)]">Today</span>
           <span className="text-[var(--color-black)]">Bharat</span>
-        </a>
+        </Link>
         <p className="mt-1 text-sm text-[var(--color-grey-500)]">Staff access</p>
       </div>
       {children}
