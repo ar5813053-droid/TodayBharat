@@ -45,3 +45,28 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify Tailwind utilities in production CSS
+        run: |
+          set -euo pipefail
+          mapfile -t CSS_FILES < <(find .next -type f -name '*.css' 2>/dev/null || true)
+          if [ "${#CSS_FILES[@]}" -eq 0 ]; then
+            echo "No CSS files found under .next"
+            exit 1
+          fi
+          echo "Found ${#CSS_FILES[@]} CSS file(s)"
+          COMBINED="$(mktemp)"
+          cat "${CSS_FILES[@]}" > "$COMBINED"
+          SIZE=$(wc -c < "$COMBINED")
+          echo "Combined CSS size: ${SIZE} bytes"
+          # Tailwind preflight / base
+          grep -E ',\s*::before|,\s*::after|box-sizing:border-box' "$COMBINED" >/dev/null
+          # Required utility selectors
+          for sel in '\.flex' '\.px-4' '\.text-2xl' '\.bg-white' '\.rounded'; do
+            if ! grep -E "$sel" "$COMBINED" >/dev/null; then
+              echo "MISSING selector pattern: $sel"
+              exit 1
+            fi
+            echo "OK: $sel"
+          done
+          echo "Tailwind utility CSS verification passed"
