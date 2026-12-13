@@ -1,26 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PhotoCard } from "@/components/news/PhotoCard";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { getPublishedGalleries } from "@/lib/data/articles";
+import type { PhotoStory } from "@/types";
 
-export const metadata: Metadata = {
-  title: "Photos",
-};
+export const metadata: Metadata = { title: "Photos" };
 
-export default function Page() {
+export default async function PhotosPage() {
+  const galleries = await getPublishedGalleries(24);
+  const stories: PhotoStory[] = galleries.map((g) => ({
+    id: g.id,
+    title: g.title,
+    imageUrl:
+      g.cover_image_url ||
+      "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80",
+    imageAlt: g.title,
+    photoCount: 0,
+    publishedAt: g.published_at || g.created_at,
+  }));
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold capitalize text-[var(--color-black)]">
-        photos
-      </h1>
-      <p className="mt-3 text-[var(--color-grey-600)]">
-        This section is planned for a later phase. The homepage foundation is
-        complete; category and secondary pages will be fully implemented next.
-      </p>
-      <Link
-        href="/"
-        className="mt-6 inline-block text-sm font-semibold text-[var(--color-primary)] hover:underline"
-      >
-        Return to homepage
-      </Link>
+    <div className="mx-auto max-w-7xl px-4 py-8">
+      <SectionHeading title="Photo Stories" />
+      {stories.length ? (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {stories.map((s) => (
+            <PhotoCard key={s.id} story={s} />
+          ))}
+        </div>
+      ) : (
+        <EmptyState title="No photo stories yet" />
+      )}
     </div>
   );
 }

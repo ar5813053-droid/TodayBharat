@@ -74,3 +74,17 @@ See `.env.example`. Do not commit secrets.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Phase 2 (feature branch)
+
+Supabase Auth, CMS admin, and public content queries live on `feature/phase-2-supabase-cms`.
+
+```bash
+cp .env.example .env.local
+# fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm install
+npm run dev
+```
+
+See [docs/PHASE2.md](docs/PHASE2.md) for ops checklist and limitations.

@@ -35,3 +35,18 @@ export function cn(...classes: (string | boolean | undefined | null)[]): string 
 export function articleHref(article: Pick<NewsArticle, "slug">): string {
   return `/news/${article.slug}`;
 }
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+}
+
+export function estimateReadingTime(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
