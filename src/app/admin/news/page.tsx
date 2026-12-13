@@ -5,6 +5,15 @@ import { formatRelativeTime } from "@/lib/utils";
 
 type SearchParams = Promise<{ status?: string }>;
 
+type ArticleRow = {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  updated_at: string;
+  author_id: string | null;
+};
+
 export default async function AdminNewsPage({
   searchParams,
 }: {
@@ -14,14 +23,7 @@ export default async function AdminNewsPage({
   const session = await getSessionUser();
   const supabase = await createClient();
 
-  let articles: Array<{
-    id: string;
-    title: string;
-    slug: string;
-    status: string;
-    updated_at: string;
-    author_id: string | null;
-  }> = [];
+  let articles: ArticleRow[] = [];
 
   if (supabase) {
     let query = supabase
@@ -36,7 +38,7 @@ export default async function AdminNewsPage({
     }
 
     const { data } = await query;
-    articles = data ?? [];
+    articles = (data as ArticleRow[] | null) ?? [];
   }
 
   const filters = ["all", "draft", "review", "published", "archived"];

@@ -23,11 +23,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     .eq("id", user.id)
     .maybeSingle();
 
+  const typed = profile as Profile | null;
+
   return {
     id: user.id,
     email: user.email,
-    profile: profile,
-    role: profile?.role ?? null,
+    profile: typed,
+    role: typed?.role ?? null,
   };
 }
 

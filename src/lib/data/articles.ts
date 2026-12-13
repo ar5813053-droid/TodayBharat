@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { ArticleWithRelations } from "@/types/database";
+import type { ArticleWithRelations, BreakingNews, Category, PhotoGallery, Video } from "@/types/database";
 import type { NewsArticle } from "@/types";
 
 function mapArticle(row: ArticleWithRelations): NewsArticle {
@@ -41,7 +41,7 @@ export async function getPublishedArticles(limit = 20): Promise<NewsArticle[]> {
     .limit(limit);
 
   if (error || !data) return [];
-  return (data as ArticleWithRelations[]).map(mapArticle);
+  return (data as unknown as ArticleWithRelations[]).map(mapArticle);
 }
 
 export async function getFeaturedArticle(): Promise<NewsArticle | null> {
@@ -57,7 +57,7 @@ export async function getFeaturedArticle(): Promise<NewsArticle | null> {
     .limit(1)
     .maybeSingle();
 
-  if (data) return mapArticle(data as ArticleWithRelations);
+  if (data) return mapArticle(data as unknown as ArticleWithRelations);
 
   const list = await getPublishedArticles(1);
   return list[0] ?? null;
@@ -78,17 +78,18 @@ export async function getArticlesByCategory(
     .maybeSingle();
 
   if (!category) return [];
+  const cat = category as { id: string };
 
   const { data, error } = await supabase
     .from("articles")
     .select(ARTICLE_SELECT)
     .eq("status", "published")
-    .eq("category_id", category.id)
+    .eq("category_id", cat.id)
     .order("published_at", { ascending: false })
     .limit(limit);
 
   if (error || !data) return [];
-  return (data as ArticleWithRelations[]).map(mapArticle);
+  return (data as unknown as ArticleWithRelations[]).map(mapArticle);
 }
 
 export async function getTrendingArticles(limit = 10): Promise<NewsArticle[]> {
@@ -104,7 +105,7 @@ export async function getTrendingArticles(limit = 10): Promise<NewsArticle[]> {
     .limit(limit);
 
   if (error || !data) return [];
-  return (data as ArticleWithRelations[]).map(mapArticle);
+  return (data as unknown as ArticleWithRelations[]).map(mapArticle);
 }
 
 export async function getArticleBySlug(slug: string) {
@@ -119,7 +120,7 @@ export async function getArticleBySlug(slug: string) {
     .maybeSingle();
 
   if (error || !data) return null;
-  return data as ArticleWithRelations;
+  return data as unknown as ArticleWithRelations;
 }
 
 export async function searchArticles(query: string, limit = 20): Promise<NewsArticle[]> {
@@ -136,10 +137,10 @@ export async function searchArticles(query: string, limit = 20): Promise<NewsArt
     .limit(limit);
 
   if (error || !data) return [];
-  return (data as ArticleWithRelations[]).map(mapArticle);
+  return (data as unknown as ArticleWithRelations[]).map(mapArticle);
 }
 
-export async function getBreakingNews() {
+export async function getBreakingNews(): Promise<BreakingNews[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -150,10 +151,10 @@ export async function getBreakingNews() {
     .order("sort_order", { ascending: true })
     .limit(10);
 
-  return data ?? [];
+  return (data as BreakingNews[] | null) ?? [];
 }
 
-export async function getPublishedVideos(limit = 12) {
+export async function getPublishedVideos(limit = 12): Promise<Video[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -164,10 +165,10 @@ export async function getPublishedVideos(limit = 12) {
     .order("published_at", { ascending: false })
     .limit(limit);
 
-  return data ?? [];
+  return (data as Video[] | null) ?? [];
 }
 
-export async function getPublishedGalleries(limit = 12) {
+export async function getPublishedGalleries(limit = 12): Promise<PhotoGallery[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -178,10 +179,10 @@ export async function getPublishedGalleries(limit = 12) {
     .order("published_at", { ascending: false })
     .limit(limit);
 
-  return data ?? [];
+  return (data as PhotoGallery[] | null) ?? [];
 }
 
-export async function getActiveCategories() {
+export async function getActiveCategories(): Promise<Category[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -191,5 +192,5 @@ export async function getActiveCategories() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
-  return data ?? [];
+  return (data as Category[] | null) ?? [];
 }

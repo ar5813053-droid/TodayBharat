@@ -3,19 +3,26 @@ import { createClient } from "@/lib/supabase/server";
 import { MediaUploader } from "@/components/admin/MediaUploader";
 import { redirect } from "next/navigation";
 
+type MediaItem = {
+  id: string;
+  url: string;
+  alt_text: string | null;
+  created_at: string;
+};
+
 export default async function MediaPage() {
   const session = await getSessionUser();
   if (!session) redirect("/login");
   const supabase = await createClient();
 
-  let items: { id: string; url: string; alt_text: string | null; created_at: string }[] = [];
+  let items: MediaItem[] = [];
   if (supabase) {
     const { data } = await supabase
       .from("media")
       .select("id, url, alt_text, created_at")
       .order("created_at", { ascending: false })
       .limit(40);
-    items = data ?? [];
+    items = (data as MediaItem[] | null) ?? [];
   }
 
   return (

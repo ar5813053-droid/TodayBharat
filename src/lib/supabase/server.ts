@@ -1,6 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
 export async function createClient() {
@@ -11,12 +10,12 @@ export async function createClient() {
 
   const cookieStore = await cookies();
 
-  return createServerClient<Database>(url, anonKey, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, options);
@@ -35,9 +34,8 @@ export async function createServiceClient() {
   if (!url || !serviceKey) {
     return null;
   }
-  // Service role is server-only and must never be imported into client components.
   const { createClient } = await import("@supabase/supabase-js");
-  return createClient<Database>(url, serviceKey, {
+  return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

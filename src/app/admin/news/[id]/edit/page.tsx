@@ -3,7 +3,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { ArticleForm } from "@/components/admin/ArticleForm";
 import { canEditAnyArticle } from "@/lib/auth/roles";
-import type { ArticleStatus } from "@/types/database";
+import type { Article, ArticleStatus } from "@/types/database";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,12 +21,13 @@ export default async function EditArticlePage({ params }: Props) {
     );
   }
 
-  const { data: article } = await supabase
+  const { data } = await supabase
     .from("articles")
     .select("*")
     .eq("id", id)
     .maybeSingle();
 
+  const article = data as Article | null;
   if (!article) notFound();
 
   if (
@@ -36,11 +37,13 @@ export default async function EditArticlePage({ params }: Props) {
     redirect("/admin/news");
   }
 
-  const { data: categories } = await supabase
+  const { data: categoriesData } = await supabase
     .from("categories")
     .select("id, name, slug")
     .eq("is_active", true)
     .order("sort_order");
+
+  const categories = (categoriesData as { id: string; name: string; slug: string }[] | null) ?? [];
 
   return (
     <div>
@@ -50,7 +53,7 @@ export default async function EditArticlePage({ params }: Props) {
         articleId={article.id}
         role={session.role}
         authorId={session.id}
-        categories={categories ?? []}
+        categories={categories}
         initial={{
           title: article.title,
           slug: article.slug,

@@ -15,7 +15,7 @@ export default async function NewArticlePage() {
       .select("id, name, slug")
       .eq("is_active", true)
       .order("sort_order");
-    categories = data ?? [];
+    categories = (data as { id: string; name: string; slug: string }[] | null) ?? [];
   }
 
   return (
